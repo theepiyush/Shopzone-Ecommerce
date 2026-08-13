@@ -11,7 +11,10 @@ import ProductList from "./pages/ProductList";
 import CartPage from "./pages/CartPage";
 import Checkout from "./pages/Checkout";
 import OrderSuccess from "./pages/OrderSuccess";
-
+import Wishlist from "./pages/Wishlist";
+import ProductDetail from "./pages/ProductDetail";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 function Home() {
   return (
     <main className="min-h-screen bg-slate-50">
@@ -135,6 +138,18 @@ function App() {
           element={<CartPage />}
         />
         <Route
+  path="/register"
+  element={<Register />}
+/>
+        <Route
+  path="/wishlist"
+  element={<Wishlist />}
+/>
+<Route
+  path="/products/:id"
+  element={<ProductDetail />}
+/>
+        <Route
          path="/checkout"
          element={<Checkout />}
 />
@@ -143,22 +158,11 @@ function App() {
   element={<OrderSuccess />}
 />
         {/* Temporary Login */}
-        <Route
-          path="/login"
-          element={
-            <div className="min-h-screen bg-slate-50 p-10 text-center">
-
-              <h1 className="text-3xl font-bold text-slate-900">
-                Login
-              </h1>
-
-              <p className="mt-3 text-slate-600">
-                Login page coming soon...
-              </p>
-
-            </div>
-          }
-        />
+        {/* Login */}
+<Route
+  path="/login"
+  element={<Login />}
+/>
 
         {/* Invalid URL */}
         <Route

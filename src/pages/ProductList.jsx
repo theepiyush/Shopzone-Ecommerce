@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 
 import ProductCard from "../components/ProductCard/ProductCard";
 
@@ -15,6 +16,9 @@ import { addToCart } from "../store/cartSlice";
 function ProductList() {
   const dispatch = useDispatch();
 
+  const [searchParams, setSearchParams] =
+    useSearchParams();
+
   const {
     items,
     loading,
@@ -24,13 +28,23 @@ function ProductList() {
     sortBy,
   } = useSelector((state) => state.products);
 
+  // Load products
   useEffect(() => {
     if (items.length === 0) {
       dispatch(fetchProducts());
     }
   }, [dispatch, items.length]);
 
-  // Get unique categories
+  // Read search from URL
+  useEffect(() => {
+    const urlSearch = searchParams.get("search") || "";
+
+    if (urlSearch !== search) {
+      dispatch(setSearch(urlSearch));
+    }
+  }, [dispatch, searchParams, search]);
+
+  // Categories
   const categories = useMemo(() => {
     return [
       "all",
@@ -40,7 +54,7 @@ function ProductList() {
     ];
   }, [items]);
 
-  // Filter and sort products
+  // Filter + Sort
   const filteredProducts = useMemo(() => {
     let result = [...items];
 
@@ -49,52 +63,97 @@ function ProductList() {
       const query = search.toLowerCase();
 
       result = result.filter((product) =>
-        product.title.toLowerCase().includes(query)
+        product.title
+          .toLowerCase()
+          .includes(query)
       );
     }
 
     // Category
     if (category !== "all") {
       result = result.filter(
-        (product) => product.category === category
+        (product) =>
+          product.category === category
       );
     }
 
-    // Sorting
+    // Price low → high
     if (sortBy === "price-low") {
-      result.sort((a, b) => a.price - b.price);
+      result.sort(
+        (a, b) => a.price - b.price
+      );
     }
 
+    // Price high → low
     if (sortBy === "price-high") {
-      result.sort((a, b) => b.price - a.price);
+      result.sort(
+        (a, b) => b.price - a.price
+      );
     }
 
+    // Name
     if (sortBy === "name") {
       result.sort((a, b) =>
         a.title.localeCompare(b.title)
       );
     }
 
+    // Rating
     if (sortBy === "rating") {
       result.sort(
-        (a, b) => b.rating.rate - a.rating.rate
+        (a, b) =>
+          b.rating.rate - a.rating.rate
       );
     }
 
     return result;
-  }, [items, search, category, sortBy]);
+  }, [
+    items,
+    search,
+    category,
+    sortBy,
+  ]);
 
-  // Add product to cart
+  // Add to cart
   const handleAddToCart = (product) => {
     dispatch(addToCart(product));
   };
 
+  // Category change
+  const handleCategoryChange = (event) => {
+    const value = event.target.value;
+
+    dispatch(setCategory(value));
+  };
+
+  // Search change
+  const handleSearchChange = (event) => {
+    const value = event.target.value;
+
+    dispatch(setSearch(value));
+
+    if (value.trim()) {
+      setSearchParams({
+        search: value,
+      });
+    } else {
+      setSearchParams({});
+    }
+  };
+
+  // Sort change
+  const handleSortChange = (event) => {
+    dispatch(setSortBy(event.target.value));
+  };
+
   return (
-    <main className="min-h-screen bg-slate-50">
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <section className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
+
+      <div className="mx-auto max-w-7xl">
 
         {/* Heading */}
         <div className="mb-8">
+
           <p className="font-semibold uppercase tracking-wider text-blue-600">
             Our Collection
           </p>
@@ -106,6 +165,7 @@ function ProductList() {
           <p className="mt-2 text-slate-600">
             Discover products selected for your everyday needs.
           </p>
+
         </div>
 
         {/* Filters */}
@@ -114,13 +174,14 @@ function ProductList() {
           {/* Category */}
           <select
             value={category}
-            onChange={(event) =>
-              dispatch(setCategory(event.target.value))
-            }
+            onChange={handleCategoryChange}
             className="rounded-lg border border-slate-300 bg-white px-4 py-2 outline-none focus:border-blue-500"
           >
             {categories.map((item) => (
-              <option key={item} value={item}>
+              <option
+                key={item}
+                value={item}
+              >
                 {item === "all"
                   ? "All Categories"
                   : item}
@@ -132,9 +193,7 @@ function ProductList() {
           <input
             type="text"
             value={search}
-            onChange={(event) =>
-              dispatch(setSearch(event.target.value))
-            }
+            onChange={handleSearchChange}
             placeholder="Search products..."
             className="rounded-lg border border-slate-300 px-4 py-2 outline-none focus:border-blue-500"
           />
@@ -142,9 +201,7 @@ function ProductList() {
           {/* Sorting */}
           <select
             value={sortBy}
-            onChange={(event) =>
-              dispatch(setSortBy(event.target.value))
-            }
+            onChange={handleSortChange}
             className="rounded-lg border border-slate-300 bg-white px-4 py-2 outline-none focus:border-blue-500"
           >
             <option value="default">
@@ -167,14 +224,19 @@ function ProductList() {
               Highest Rated
             </option>
           </select>
+
         </div>
 
         {/* Loading */}
         {loading && (
           <div className="py-20 text-center">
-            <p className="text-lg text-slate-500">
+
+            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600"></div>
+
+            <p className="mt-4 text-lg text-slate-500">
               Loading products...
             </p>
+
           </div>
         )}
 
@@ -194,17 +256,21 @@ function ProductList() {
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 
-              {filteredProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onAddToCart={handleAddToCart}
-                />
-              ))}
+              {filteredProducts.map(
+                (product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onAddToCart={
+                      handleAddToCart
+                    }
+                  />
+                )
+              )}
 
             </div>
 
-            {/* No Products */}
+            {/* Empty */}
             {filteredProducts.length === 0 && (
               <div className="py-20 text-center">
 
@@ -221,8 +287,9 @@ function ProductList() {
           </>
         )}
 
-      </section>
-    </main>
+      </div>
+
+    </section>
   );
 }
 

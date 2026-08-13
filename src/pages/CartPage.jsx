@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
+import { formatPrice } from "../utils/currency";
 
 import {
   removeFromCart,
@@ -113,8 +114,9 @@ function CartPage() {
                     {item.title}
                   </h2>
 
+                  {/* Product Price */}
                   <p className="mt-2 text-lg font-bold text-blue-600">
-                    ${item.price.toFixed(2)}
+                    {formatPrice(item.price)}
                   </p>
 
                   {/* Quantity */}
@@ -166,7 +168,7 @@ function CartPage() {
                 <div className="flex items-center justify-between gap-6 sm:flex-col sm:items-end">
 
                   <p className="text-lg font-bold text-slate-900">
-                    ${(item.price * item.quantity).toFixed(2)}
+                    {formatPrice(item.price * item.quantity)}
                   </p>
 
                   <button
@@ -196,29 +198,36 @@ function CartPage() {
 
             <div className="mt-6 space-y-4">
 
+              {/* Subtotal */}
               <div className="flex justify-between text-slate-600">
                 <span>Subtotal</span>
+
                 <span>
-                  ${subtotal.toFixed(2)}
+                  {formatPrice(subtotal)}
                 </span>
               </div>
 
+              {/* Shipping */}
               <div className="flex justify-between text-slate-600">
                 <span>Shipping</span>
+
                 <span>
                   {shipping === 0
                     ? "FREE"
-                    : `$${shipping.toFixed(2)}`}
+                    : formatPrice(shipping)}
                 </span>
               </div>
 
+              {/* Tax */}
               <div className="flex justify-between text-slate-600">
                 <span>Tax</span>
+
                 <span>
-                  ${tax.toFixed(2)}
+                  {formatPrice(tax)}
                 </span>
               </div>
 
+              {/* Total */}
               <div className="border-t border-slate-200 pt-4">
 
                 <div className="flex justify-between">
@@ -228,7 +237,7 @@ function CartPage() {
                   </span>
 
                   <span className="text-2xl font-bold text-blue-600">
-                    ${total.toFixed(2)}
+                    {formatPrice(total)}
                   </span>
 
                 </div>
@@ -237,12 +246,13 @@ function CartPage() {
 
             </div>
 
-           <Link
-  to="/checkout"
-  className="mt-6 block w-full rounded-xl bg-blue-600 py-3 text-center font-semibold text-white transition hover:bg-blue-700"
->
-  Proceed to Checkout
-</Link>
+            {/* Checkout */}
+            <Link
+              to="/checkout"
+              className="mt-6 block w-full rounded-xl bg-blue-600 py-3 text-center font-semibold text-white transition hover:bg-blue-700"
+            >
+              Proceed to Checkout
+            </Link>
 
           </aside>
 
