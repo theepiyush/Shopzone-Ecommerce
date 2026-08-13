@@ -21,7 +21,9 @@ function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] =
     useState(false);
+
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -32,19 +34,24 @@ function Register() {
     }));
 
     setError("");
+    setSuccess("");
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    const {
-      name,
-      email,
-      password,
-      confirmPassword,
-    } = formData;
+    const name = formData.name.trim();
+    const email = formData.email.trim().toLowerCase();
+    const password = formData.password;
+    const confirmPassword = formData.confirmPassword;
 
-    if (!name.trim() || !email.trim() || !password || !confirmPassword) {
+    // Validation
+    if (
+      !name ||
+      !email ||
+      !password ||
+      !confirmPassword
+    ) {
       setError("Please fill in all fields.");
       return;
     }
@@ -55,7 +62,9 @@ function Register() {
     }
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+      setError(
+        "Password must be at least 6 characters."
+      );
       return;
     }
 
@@ -64,15 +73,43 @@ function Register() {
       return;
     }
 
-    localStorage.setItem(
-      "shopzone-user",
-      JSON.stringify({
-        name: name.trim(),
-        email: email.trim(),
-      })
+    // Check existing user
+    const existingUser = localStorage.getItem(
+      "shopzone-user"
     );
 
-    navigate("/");
+    if (existingUser) {
+      const user = JSON.parse(existingUser);
+
+      if (user.email === email) {
+        setError(
+          "An account with this email already exists."
+        );
+        return;
+      }
+    }
+
+    // Save registered user
+    const user = {
+      name,
+      email,
+      password,
+    };
+
+    localStorage.setItem(
+      "shopzone-user",
+      JSON.stringify(user)
+    );
+
+    // Show success message
+    setSuccess(
+      "Account created successfully! Redirecting to login..."
+    );
+
+    // Go to Login page
+    setTimeout(() => {
+      navigate("/login");
+    }, 1000);
   };
 
   return (
@@ -106,6 +143,13 @@ function Register() {
             {error && (
               <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
                 {error}
+              </div>
+            )}
+
+            {/* Success */}
+            {success && (
+              <div className="mb-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-600">
+                {success}
               </div>
             )}
 
@@ -193,7 +237,11 @@ function Register() {
                 <input
                   id="password"
                   name="password"
-                  type={showPassword ? "text" : "password"}
+                  type={
+                    showPassword
+                      ? "text"
+                      : "password"
+                  }
                   value={formData.password}
                   onChange={handleChange}
                   placeholder="Create a password"
@@ -204,7 +252,9 @@ function Register() {
                 <button
                   type="button"
                   onClick={() =>
-                    setShowPassword((previous) => !previous)
+                    setShowPassword(
+                      (previous) => !previous
+                    )
                   }
                   className="ml-2 text-slate-400 hover:text-slate-700"
                 >

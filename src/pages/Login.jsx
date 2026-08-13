@@ -25,37 +25,61 @@ function Login() {
   };
 
   const handleSubmit = (event) => {
-    event.preventDefault();
+  event.preventDefault();
 
-    const email = formData.email.trim();
-    const password = formData.password.trim();
+  const email = formData.email.trim().toLowerCase();
+  const password = formData.password;
 
-    if (!email || !password) {
-      setError("Please enter your email and password.");
-      return;
-    }
+  // Basic validation
+  if (!email || !password) {
+    setError("Please enter your email and password.");
+    return;
+  }
 
-    if (!email.includes("@")) {
-      setError("Please enter a valid email address.");
-      return;
-    }
+  if (!email.includes("@")) {
+    setError("Please enter a valid email address.");
+    return;
+  }
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
-      return;
-    }
+  if (password.length < 6) {
+    setError("Password must be at least 6 characters.");
+    return;
+  }
 
-    // Demo login
-    localStorage.setItem(
-      "shopzone-user",
-      JSON.stringify({
-        email,
-      })
+  // Get registered user
+  const savedUser = localStorage.getItem("shopzone-user");
+
+  if (!savedUser) {
+    setError(
+      "No account found. Please create an account first."
     );
+    return;
+  }
 
-    navigate("/");
-  };
+  const user = JSON.parse(savedUser);
 
+  // Check credentials
+  if (
+    user.email !== email ||
+    user.password !== password
+  ) {
+    setError("Invalid email or password.");
+    return;
+  }
+
+  // Save logged-in state
+  localStorage.setItem(
+    "shopzone-auth",
+    JSON.stringify({
+      isAuthenticated: true,
+      email: user.email,
+      name: user.name,
+    })
+  );
+
+  // Login successful
+  navigate("/");
+};
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
 

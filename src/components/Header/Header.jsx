@@ -1,16 +1,25 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
+
 import {
   Search,
   ShoppingCart,
   User,
   Heart,
   Menu,
+  LogOut,
 } from "lucide-react";
+
 import { useSelector } from "react-redux";
 
 function Header() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [searchParams] = useSearchParams();
 
@@ -18,9 +27,46 @@ function Header() {
     searchParams.get("search") || ""
   );
 
+  // Authentication
+  const [authUser, setAuthUser] = useState(null);
+
+  // Load / refresh authentication state
+  useEffect(() => {
+    try {
+      const savedAuth = localStorage.getItem(
+        "shopzone-auth"
+      );
+
+      if (!savedAuth) {
+        setAuthUser(null);
+        return;
+      }
+
+      const user = JSON.parse(savedAuth);
+
+      if (
+        user &&
+        user.isAuthenticated === true
+      ) {
+        setAuthUser(user);
+      } else {
+        setAuthUser(null);
+      }
+    } catch (error) {
+      console.error(
+        "Failed to load authentication:",
+        error
+      );
+
+      setAuthUser(null);
+    }
+  }, [location.pathname]);
+
   // Sync search input with URL
   useEffect(() => {
-    setSearchValue(searchParams.get("search") || "");
+    setSearchValue(
+      searchParams.get("search") || ""
+    );
   }, [searchParams]);
 
   // Cart
@@ -35,7 +81,8 @@ function Header() {
 
   // Total cart quantity
   const cartCount = cartItems.reduce(
-    (total, item) => total + item.quantity,
+    (total, item) =>
+      total + item.quantity,
     0
   );
 
@@ -58,6 +105,17 @@ function Header() {
     }
   };
 
+  // Logout
+  const handleLogout = () => {
+    localStorage.removeItem(
+      "shopzone-auth"
+    );
+
+    setAuthUser(null);
+
+    navigate("/login");
+  };
+
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white shadow-sm">
 
@@ -68,7 +126,10 @@ function Header() {
           to="/"
           className="flex items-center gap-2 text-xl font-bold text-blue-600"
         >
-          <span className="text-2xl">🛍️</span>
+          <span className="text-2xl">
+            🛍️
+          </span>
+
           <span>ShopZone</span>
         </Link>
 
@@ -151,17 +212,50 @@ function Header() {
                 {cartCount}
               </span>
             )}
-
           </Link>
 
-          {/* User */}
-          <Link
-            to="/login"
-            className="hidden rounded-full p-2 text-slate-600 transition hover:bg-slate-100 hover:text-blue-600 sm:block"
-            aria-label="Account"
-          >
-            <User size={21} />
-          </Link>
+          {/* User / Authentication */}
+          {authUser ? (
+            <div className="hidden items-center gap-2 sm:flex">
+
+              {/* User */}
+              <div className="flex items-center gap-2 rounded-lg px-2 py-2 text-slate-700">
+
+                <User
+                  size={20}
+                  className="text-blue-600"
+                />
+
+                <span className="max-w-28 truncate text-sm font-semibold">
+                  {authUser.name || "User"}
+                </span>
+
+              </div>
+
+              {/* Logout */}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-red-500 transition hover:bg-red-50 hover:text-red-600"
+              >
+                <LogOut size={18} />
+                Logout
+              </button>
+
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              className="hidden items-center gap-2 rounded-lg px-3 py-2 text-slate-600 transition hover:bg-slate-100 hover:text-blue-600 sm:flex"
+              aria-label="Login"
+            >
+              <User size={21} />
+
+              <span className="text-sm font-medium">
+                Login
+              </span>
+            </Link>
+          )}
 
           {/* Mobile Menu */}
           <button
